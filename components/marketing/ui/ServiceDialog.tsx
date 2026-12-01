@@ -3,7 +3,11 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useMarketingSession } from "@/components/marketing/hooks/useMarketingSession";
-import { DIALOG_MESSAGES, packageForHelp } from "@/lib/marketing/content";
+import {
+  DIALOG_MESSAGES,
+  PRICING_PACKAGE_TAGLINES,
+  packageForHelp,
+} from "@/lib/marketing/content";
 import { Icon } from "./Icon";
 import { PrimaryButton } from "./PrimaryButton";
 
@@ -94,10 +98,14 @@ export function ServiceDialog({
         ? "Continue to dashboard"
         : "Continue to sign up";
 
+  const dialogLayoutClass = recommended
+    ? "ldd-dialog--package"
+    : "ldd-dialog--simple";
+
   return (
     <dialog
       id="service-dialog"
-      className="service-dialog ldd-dialog"
+      className={["service-dialog ldd-dialog", dialogLayoutClass].join(" ")}
       ref={dialogRef}
       aria-labelledby="dialog-title"
       aria-describedby={message ? "dialog-description" : undefined}
@@ -127,38 +135,54 @@ export function ServiceDialog({
         </header>
 
         {recommended ? (
-          <div className="ldd-dialog__package" aria-label="Recommended package">
-            <div className="ldd-dialog__package-head">
-              <strong className="ldd-dialog__package-name">{recommended.name}</strong>
-              <span className="ldd-dialog__package-price">{recommended.price}</span>
+          <article
+            className={[
+              "ldd-dialog__offer",
+              recommended.id === "guided"
+                ? "ldd-dialog__offer--guided"
+                : "ldd-dialog__offer--diy",
+            ].join(" ")}
+            aria-label="Recommended package"
+          >
+            <div className="ldd-dialog__offer-summary">
+              <p className="ldd-dialog__package-label">{recommended.name}</p>
+              <p className="ldd-dialog__package-tagline">
+                {PRICING_PACKAGE_TAGLINES[recommended.id as keyof typeof PRICING_PACKAGE_TAGLINES]}
+              </p>
+              <p className="ldd-dialog__package-price" aria-label={`Price ${recommended.price}`}>
+                {recommended.price}
+              </p>
+              <p className="ldd-dialog__package-blurb">{recommended.blurb}</p>
             </div>
-            <p className="ldd-dialog__package-blurb">{recommended.blurb}</p>
-            <ul className="ldd-dialog__package-features">
-              {recommended.features.slice(0, 4).map((feature) => (
-                <li key={feature}>
-                  <Icon name="check" size={14} />
-                  <span>{feature}</span>
-                </li>
+            <div className="ldd-dialog__offer-includes">
+              <p className="ldd-dialog__package-includes">What&apos;s included</p>
+              <ul className="ldd-dialog__package-features">
+                {recommended.features.map((feature) => (
+                  <li key={feature} className="ldd-dialog__package-feature">
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ) : null}
+
+        <footer className="ldd-dialog__footer">
+          {showQualificationSummary ? (
+            <ul className="ldd-dialog__summary">
+              {summary.map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
-          </div>
-        ) : null}
+          ) : null}
 
-        {showQualificationSummary ? (
-          <ul className="ldd-dialog__summary">
-            {summary.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        ) : null}
-
-        <PrimaryButton
-          className="ldd-dialog__submit dialog-done"
-          icon="chevronDown"
-          onClick={handleContinue}
-        >
-          {continueLabel}
-        </PrimaryButton>
+          <PrimaryButton
+            className="ldd-dialog__submit dialog-done marketing-cta-primary"
+            onClick={handleContinue}
+          >
+            {continueLabel}
+          </PrimaryButton>
+        </footer>
       </div>
     </dialog>
   );

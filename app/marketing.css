@@ -351,40 +351,68 @@ html.marketing-scroll-locked body {
   position: sticky;
   top: calc(44px + var(--header-pad-block, 14px) * 2);
   z-index: 35;
-  display: grid;
-  gap: 8px;
-  padding: 16px 5% 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
   background: var(--ldd-cream);
   border-bottom: 1px solid var(--line);
   box-shadow: none;
 }
 
-#mobile-nav[hidden] {
-  display: none !important;
+#mobile-nav:not(.is-open) {
+  pointer-events: none;
 }
 
-#mobile-nav a,
-#mobile-nav > button:not(.primary-button) {
-  display: block;
+.mobile-nav__scroll {
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--ldd-section-gutter) 4px;
+  box-sizing: border-box;
+}
+
+.mobile-nav__footer {
+  flex-shrink: 0;
+  padding: 14px var(--ldd-section-gutter) 18px;
+  border-top: 1px solid var(--line);
+  background: var(--ldd-cream);
+  box-sizing: border-box;
+}
+
+.mobile-nav__scroll .mobile-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
   text-align: left;
   border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   background: none;
-  padding: 14px 12px;
-  border-radius: 12px;
-  font-size: 15px;
+  padding: clamp(14px, 2.2vh, 18px) 2px;
+  font-family: var(--sans);
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.35;
   color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
 }
 
-#mobile-nav a:hover,
-#mobile-nav > button:not(.primary-button):hover {
-  background: rgba(2, 6, 9, 0.04);
+.mobile-nav__scroll > a.mobile-nav__link:last-child,
+.mobile-nav__scroll > button.mobile-nav__link:last-child {
+  border-bottom: 0;
 }
 
-#mobile-nav .primary-button {
+.mobile-nav__scroll .mobile-nav__link:hover {
+  background: none;
+  opacity: 0.72;
+}
+
+#mobile-nav .mobile-nav__cta.primary-button {
   width: 100%;
-  margin-top: 8px;
+  margin: 0;
 }
 
 .text-link {
@@ -3239,12 +3267,12 @@ html.marketing-scroll-locked body {
   }
 }
 
-/* Qualification result dialog — editorial compact */
+/* Qualification result dialog — matches cream / pricing system */
 dialog.service-dialog.ldd-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(520px, calc(100% - 32px));
+  width: min(480px, calc(100% - 32px));
   max-height: min(90dvh, 640px);
   overflow: hidden;
   padding: 0;
@@ -3257,109 +3285,216 @@ dialog.service-dialog.ldd-dialog {
   box-shadow: none;
 }
 
+dialog.service-dialog.ldd-dialog.ldd-dialog--package {
+  width: min(920px, calc(100% - 40px));
+  max-height: min(85dvh, 720px);
+}
+
 dialog.service-dialog.ldd-dialog::backdrop {
-  background: rgba(7, 38, 61, 0.52);
-  backdrop-filter: blur(3px);
+  background: rgba(2, 6, 9, 0.42);
+  backdrop-filter: blur(4px);
 }
 
 .ldd-dialog__panel {
   position: relative;
   display: grid;
-  gap: 14px;
-  max-height: min(90dvh, 640px);
-  overflow-y: auto;
-  padding: 22px 24px 20px;
+  gap: clamp(14px, 2vw, 18px);
+  max-height: inherit;
+  overflow: visible;
+  padding: clamp(22px, 3vw, 28px) clamp(20px, 3vw, 28px) clamp(20px, 2.5vw, 24px);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  background: #ffffff;
-  box-shadow: 0 24px 48px rgba(7, 38, 61, 0.2);
+  border-radius: 14px;
+  background: var(--ldd-cream);
+  box-shadow: 0 16px 48px rgba(2, 6, 9, 0.1);
   box-sizing: border-box;
+}
+
+.ldd-dialog--package .ldd-dialog__panel {
+  padding: clamp(24px, 3vw, 32px) clamp(24px, 3.5vw, 36px);
 }
 
 .ldd-dialog__close.dialog-close {
   position: absolute;
-  right: 12px;
-  top: 12px;
+  right: 14px;
+  top: 14px;
   z-index: 2;
   width: 36px;
   height: 36px;
   margin: 0;
   border: 0;
-  border-radius: 8px;
-  background: #f0f4f7;
+  border-radius: 999px;
+  background: rgba(2, 6, 9, 0.06);
+  color: var(--ink);
   display: grid;
   place-items: center;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .ldd-dialog__close.dialog-close:hover {
-  background: #e4ebf0;
+  background: rgba(2, 6, 9, 0.1);
 }
 
 .ldd-dialog__header {
-  padding-right: 40px;
+  padding-right: 44px;
 }
 
 .ldd-dialog__eyebrow {
-  margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 700;
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--cta);
+  color: var(--ink);
 }
 
 .ldd-dialog__title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--serif);
-  font-size: clamp(22px, 4vw, 26px);
-  font-weight: 600;
+  font-size: clamp(26px, 4.5vw, 32px);
+  font-weight: 400;
   line-height: 1.15;
-  color: var(--navy);
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .ldd-dialog__lede {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--muted);
 }
 
-.ldd-dialog__package {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
+.ldd-dialog--package .ldd-dialog__lede {
+  max-width: 52rem;
+}
+
+.ldd-dialog__offer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+  padding: clamp(18px, 2.5vw, 24px) clamp(20px, 3vw, 28px);
   border-radius: 12px;
-  background: #f8fafb;
+  box-sizing: border-box;
 }
 
-.ldd-dialog__package-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+.ldd-dialog__offer--diy {
+  border: 1px solid var(--line);
+  background: var(--white);
 }
 
-.ldd-dialog__package-name {
+.ldd-dialog__offer--guided {
+  border: 1px solid transparent;
+  background: var(--cta);
+  color: var(--white);
+}
+
+.ldd-dialog__offer-includes {
+  min-width: 0;
+}
+
+.ldd-dialog__offer--diy::after,
+.ldd-dialog__offer--guided::after {
+  content: "";
+  position: absolute;
+  top: clamp(14px, 2vw, 18px);
+  bottom: clamp(14px, 2vw, 18px);
+  left: calc(50% - 0.5px);
+  width: 1px;
+  pointer-events: none;
+}
+
+.ldd-dialog__offer--diy::after {
+  background: rgba(2, 6, 9, 0.1);
+}
+
+.ldd-dialog__offer--guided::after {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.ldd-dialog__package-label {
+  margin: 0;
   font-family: var(--sans);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-label {
+  color: var(--ink);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-label {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ldd-dialog__package-tagline {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: clamp(20px, 3.5vw, 24px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-tagline {
+  color: var(--ink);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-tagline {
+  color: var(--white);
 }
 
 .ldd-dialog__package-price {
+  margin: 10px 0 0;
   font-family: var(--serif);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--navy-deep);
-  white-space: nowrap;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-price {
+  color: var(--ink);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-price {
+  color: var(--white);
 }
 
 .ldd-dialog__package-blurb {
-  margin: 8px 0 10px;
-  font-size: 13px;
-  line-height: 1.45;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-blurb {
   color: var(--muted);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-blurb {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ldd-dialog__package-includes {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-includes {
+  color: var(--muted);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-includes {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .ldd-dialog__package-features {
@@ -3368,38 +3503,60 @@ dialog.service-dialog.ldd-dialog::backdrop {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 12px;
+  gap: 6px 16px;
 }
 
-.ldd-dialog__package-features li {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 12px;
-  line-height: 1.4;
+.ldd-dialog__package-feature {
+  position: relative;
+  padding-left: 1.1em;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.ldd-dialog__offer--diy .ldd-dialog__package-feature {
   color: var(--ink);
 }
 
-.ldd-dialog__package-features li .icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--cta);
+.ldd-dialog__offer--guided .ldd-dialog__package-feature {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.ldd-dialog__package-feature::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--cta);
+}
+
+.ldd-dialog__offer--guided .ldd-dialog__package-feature::before {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.ldd-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 4px;
 }
 
 .ldd-dialog__summary {
   margin: 0;
-  padding: 10px 12px;
+  padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  font-size: 11px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: var(--navy);
-  background: #eaf4f0;
-  border: 1px solid rgba(15, 138, 107, 0.2);
-  border-radius: 10px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .ldd-dialog__summary li {
@@ -3407,13 +3564,52 @@ dialog.service-dialog.ldd-dialog::backdrop {
 }
 
 .ldd-dialog__submit.dialog-done {
-  width: 100%;
-  margin-top: 2px;
+  width: auto;
+  min-width: min(100%, 240px);
+  margin: 0;
+  margin-left: auto;
+  flex: 0 0 auto;
 }
 
-.ldd-dialog__submit .icon {
-  order: 2;
-  transform: rotate(-90deg);
+.ldd-dialog--simple .ldd-dialog__submit.dialog-done {
+  width: 100%;
+  margin-left: 0;
+}
+
+@media (max-width: 720px) {
+  dialog.service-dialog.ldd-dialog.ldd-dialog--package {
+    width: min(100%, calc(100% - 24px));
+    max-height: min(92dvh, 780px);
+  }
+
+  .ldd-dialog--package .ldd-dialog__panel {
+    max-height: min(92dvh, 780px);
+    overflow-y: auto;
+  }
+
+  .ldd-dialog__offer {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ldd-dialog__offer--diy::after,
+  .ldd-dialog__offer--guided::after {
+    display: none;
+  }
+
+  .ldd-dialog__package-features {
+    grid-template-columns: 1fr;
+  }
+
+  .ldd-dialog__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ldd-dialog__submit.dialog-done {
+    width: 100%;
+    margin-left: 0;
+  }
 }
 
 /* Motion */
@@ -3615,11 +3811,10 @@ dialog.service-dialog.ldd-dialog::backdrop {
   transform: none;
 }
 
-.marketing-site .ldd-dialog .ldd-dialog__submit.primary-button {
-  width: 100%;
+.marketing-site .ldd-dialog .ldd-dialog__submit.marketing-cta-primary.primary-button {
   min-height: 48px;
-  padding: 12px 20px;
-  border-radius: 10px;
+  padding: 12px 24px;
+  border-radius: 9999px;
   box-shadow: none;
   text-transform: none;
   letter-spacing: 0;
@@ -3627,13 +3822,17 @@ dialog.service-dialog.ldd-dialog::backdrop {
   font-weight: 600;
 }
 
-.marketing-site .ldd-dialog .ldd-dialog__submit.primary-button:hover:not(:disabled) {
+.marketing-site .ldd-dialog--simple .ldd-dialog__submit.marketing-cta-primary.primary-button {
+  width: 100%;
+}
+
+.marketing-site .ldd-dialog .ldd-dialog__submit.marketing-cta-primary.primary-button:hover:not(:disabled) {
   transform: none;
   background-color: var(--cta-hover);
   box-shadow: none;
 }
 
-.marketing-site .ldd-dialog .ldd-dialog__submit.primary-button:focus-visible {
+.marketing-site .ldd-dialog .ldd-dialog__submit.marketing-cta-primary.primary-button:focus-visible {
   outline: 2px solid var(--cta-hover);
   outline-offset: 2px;
 }
@@ -5492,17 +5691,27 @@ dialog.service-dialog.ldd-dialog::backdrop {
   border: 0;
   margin: 0;
   padding: 0;
-  background: rgba(7, 38, 61, 0.45);
+  background: rgba(2, 6, 9, 0.38);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
 }
 
-.mobile-nav-backdrop[hidden] {
-  display: none !important;
+.mobile-nav-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 /* These follow the button resets above so the phone header actually collapses. */
 @media (max-width: 1100px) {
   .marketing-site {
     --header-pad-block: 12px;
+    --mobile-nav-top: calc(36px + var(--header-pad-block) * 2);
   }
 
   .marketing-site .header-nav,
@@ -5534,22 +5743,72 @@ dialog.service-dialog.ldd-dialog::backdrop {
     height: 36px;
   }
 
-  .marketing-site #mobile-nav {
+  .marketing-site #mobile-nav.mobile-nav {
     position: fixed;
-    top: calc(36px + var(--header-pad-block, 12px) * 2);
+    display: flex;
+    flex-direction: column;
+    top: var(--mobile-nav-top);
     left: 0;
     right: 0;
     z-index: 35;
-    max-height: calc(100dvh - 56px);
+    height: min(78dvh, calc(100dvh - var(--mobile-nav-top) - 12px));
+    max-height: none;
+    overflow: hidden;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 16px 40px rgba(2, 6, 9, 0.1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-14px);
+    pointer-events: none;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      visibility 0.32s ease;
+  }
+
+  .marketing-site #mobile-nav.mobile-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .marketing-site .mobile-nav__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
-    padding: 8px 16px 20px;
-    border-bottom: 0;
-    box-shadow: 0 18px 40px rgba(7, 38, 61, 0.16);
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 16px 8px;
+  }
+
+  .marketing-site .mobile-nav__footer {
+    flex-shrink: 0;
+    padding: 16px 16px 22px;
   }
 
   .marketing-site.nav-open {
     overflow: hidden;
     height: 100dvh;
+  }
+}
+
+@media (min-width: 1101px) {
+  .marketing-site #mobile-nav.mobile-nav,
+  .marketing-site .mobile-nav-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .mobile-nav-backdrop,
+  .marketing-site #mobile-nav.mobile-nav {
+    transition: none;
+  }
+
+  .marketing-site #mobile-nav.mobile-nav:not(.is-open) {
+    transform: none;
   }
 }
 
@@ -5561,9 +5820,21 @@ dialog.service-dialog.ldd-dialog::backdrop {
     white-space: normal;
   }
 
-  .marketing-site #mobile-nav .primary-button {
+  .marketing-site #mobile-nav .mobile-nav__cta.marketing-cta-primary.primary-button {
     width: 100%;
     max-width: none;
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: none;
+  }
+
+  .marketing-site #mobile-nav .mobile-nav__cta.marketing-cta-primary.primary-button:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
   }
 
   .marketing-site .section,
@@ -5598,23 +5869,13 @@ dialog.service-dialog.ldd-dialog::backdrop {
     align-items: flex-start;
   }
 
-  .marketing-site dialog.service-dialog.ldd-dialog {
-    width: min(520px, calc(100% - 24px));
+  .marketing-site dialog.service-dialog.ldd-dialog.ldd-dialog--simple {
+    width: min(480px, calc(100% - 24px));
   }
 
   .ldd-dialog__panel {
-    padding: 18px 18px 16px;
-    gap: 12px;
-  }
-
-  .ldd-dialog__package-features {
-    grid-template-columns: 1fr;
-  }
-
-  .ldd-dialog__summary {
-    grid-template-columns: 1fr;
-    gap: 6px;
-    font-size: 12px;
+    padding: 20px 18px 18px;
+    gap: 14px;
   }
 }
 
@@ -5716,25 +5977,21 @@ dialog.service-dialog.ldd-dialog::backdrop {
   box-shadow: inset 0 0 0 1px var(--cta);
 }
 
-.mobile-nav-services__trigger {
+.mobile-nav-services {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 14px 12px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
+  flex-direction: column;
+}
+
+.mobile-nav-services__trigger.mobile-nav__link {
+  border-bottom: 1px solid var(--line);
 }
 
 .mobile-nav-services__panel {
-  display: grid;
-  gap: 4px;
-  padding: 0 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 4px 12px;
+  border-bottom: 1px solid var(--line);
 }
 
 .mobile-nav-services__panel[hidden] {
@@ -5743,17 +6000,19 @@ dialog.service-dialog.ldd-dialog::backdrop {
 
 .mobile-nav-services__link {
   display: block;
-  padding: 12px 12px 12px 20px;
-  border-radius: 10px;
-  font-size: 15px;
+  padding: 10px 2px 10px 8px;
+  border-radius: 0;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--ink);
+  color: var(--muted);
   text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 .mobile-nav-services__link:hover {
-  background: rgba(2, 6, 9, 0.04);
+  background: none;
+  color: var(--ink);
 }
 
 /* —— Individual service pages —— */
