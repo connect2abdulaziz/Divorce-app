@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { signup } from "@/app/auth/actions";
 import { AuthPasswordField } from "@/components/auth/AuthPasswordField";
-import { FOOTER_LEGAL, packageForHelp } from "@/lib/marketing/content";
+import {
+  FOOTER_LEGAL,
+  PRICING_PACKAGE_TAGLINES,
+  packageForHelp,
+} from "@/lib/marketing/content";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export function SignupForm({
@@ -27,10 +31,19 @@ export function SignupForm({
       {error ? <p className="auth-error">{error}</p> : null}
 
       {recommended ? (
-        <div className="auth-package" aria-label="Selected package">
+        <div
+          className={[
+            "auth-package",
+            recommended.id === "guided" ? "auth-package--guided" : "auth-package--diy",
+          ].join(" ")}
+          aria-label="Selected package"
+        >
           <div className="auth-package-copy">
             <p className="auth-package-kicker">Selected package</p>
             <p className="auth-package-name">{recommended.name}</p>
+            <p className="auth-package-tagline">
+              {PRICING_PACKAGE_TAGLINES[recommended.id as keyof typeof PRICING_PACKAGE_TAGLINES]}
+            </p>
             <p className="auth-package-blurb">{recommended.blurb}</p>
           </div>
           <p className="auth-package-price">{recommended.price}</p>
