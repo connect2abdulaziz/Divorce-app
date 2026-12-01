@@ -141,7 +141,6 @@ export function petitionDrda10Fields(v: CaseFillValues): Record<string, string |
     "I have lived in AZ for 90 days DRDA10f": true,
     "My spouse lived in AZ for 90 days DRDA10f": false,
     "Dissolve our marriage DRDA10f": true,
-    "Make fair division DRDA10f": true,
     // Form text is "tried OR would not work" — always mark for filing packets.
     "Conciliation Services would not work DRDA10f": true,
   };
@@ -164,6 +163,8 @@ export function petitionDrda10Fields(v: CaseFillValues): Record<string, string |
 
   if (hasListedCommunityAssets(v)) {
     out["Did acquire community property DRDA10f"] = true;
+    // Requests §D — only ask for division when there is community property to divide.
+    out["Make fair division DRDA10f"] = true;
   } else {
     out["No community property DRDA10f"] = true;
   }
