@@ -1,6 +1,11 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { selectDocumentPack, type DecreePath, type PackStep } from "./catalog";
+import {
+  selectDocumentPack,
+  selectServiceStepPack,
+  type DecreePath,
+  type PackStep,
+} from "./catalog";
 import { buildCaseFillValues } from "./case-values";
 import { enrichCaseFillValues } from "./enrich";
 import { fieldsForTemplate } from "./fill-maps";
@@ -9,11 +14,16 @@ import { templateRootForTrack } from "./paths";
 import { assertPacketReady, validatePacket, type PacketIssue } from "./validate-packet";
 import type { loadCaseBundle } from "@/lib/questionnaire/data";
 
+export type ServicePackMode = "acceptance" | "papers_to_serve" | "affidavit" | "alt_service";
+
 export type GenerateOptions = {
   decreePath?: DecreePath;
   /** Default: filing packet only. Use full court pipeline when needed. */
   steps?: PackStep[];
   includeOptional?: boolean;
+  onlyTemplateIds?: string[];
+  /** Step 2 convenience packs (overrides steps when set). */
+  servicePack?: ServicePackMode;
 };
 
 export type GenerateResult = {
@@ -29,12 +39,18 @@ export async function generateCaseDocuments(
   bundle: Awaited<ReturnType<typeof loadCaseBundle>>,
   options: GenerateOptions = {}
 ): Promise<GenerateResult> {
-  const pack = selectDocumentPack({
-    hasCommonChildren: bundle.gates.hasCommonChildren,
-    decreePath: options.decreePath ?? "default_decree",
-    steps: options.steps ?? ["filing"],
-    includeOptional: options.includeOptional ?? false,
-  });
+  const pack = options.servicePack
+    ? selectServiceStepPack({
+        hasCommonChildren: bundle.gates.hasCommonChildren,
+        mode: options.servicePack,
+      })
+    : selectDocumentPack({
+        hasCommonChildren: bundle.gates.hasCommonChildren,
+        decreePath: options.decreePath ?? "default_decree",
+        steps: options.steps ?? ["filing"],
+        includeOptional: options.includeOptional ?? false,
+        onlyTemplateIds: options.onlyTemplateIds,
+      });
 
   if (pack.templates.length === 0) {
     throw new Error("No templates selected for this case.");
@@ -73,7 +89,18 @@ export async function generateCaseDocuments(
   const party = bundle.sections.party_client as { last_name?: string | null } | null;
   const last = (party?.last_name || "case").replace(/[^a-zA-Z0-9_-]+/g, "_");
   const stamp = new Date().toISOString().slice(0, 10);
-  const fileName = `divorce-docs-${last}-${pack.track === "with_children" ? "WC" : "WOC"}-${stamp}.pdf`;
+  const trackTag = pack.track === "with_children" ? "WC" : "WOC";
+  const packTag =
+    options.servicePack === "acceptance"
+      ? "acceptance"
+      : options.servicePack === "papers_to_serve"
+        ? "serve-papers"
+        : options.servicePack === "affidavit"
+          ? "affidavit"
+          : options.servicePack === "alt_service"
+            ? "alt-service"
+            : trackTag;
+  const fileName = `divorce-docs-${last}-${packTag}-${stamp}.pdf`;
 
   return {
     track: pack.track,

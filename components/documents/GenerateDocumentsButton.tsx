@@ -2,17 +2,23 @@
 
 import { useState, useTransition } from "react";
 import { Spinner } from "@/components/ui/SubmitButton";
+import type { PackStep } from "@/lib/documents/catalog";
+import type { ServicePackMode } from "@/lib/documents/generate";
 
 export function GenerateDocumentsButton({
   caseId,
   className = "btn-primary",
   label = "Generate documents",
   steps = "filing",
+  servicePack,
+  includeOptional,
 }: {
   caseId: string;
   className?: string;
   label?: string;
-  steps?: "filing" | "full";
+  steps?: "filing" | "full" | "service" | PackStep[];
+  servicePack?: ServicePackMode;
+  includeOptional?: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +30,12 @@ export function GenerateDocumentsButton({
         const res = await fetch(`/api/cases/${caseId}/documents/generate`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ steps, decreePath: "default_decree" }),
+          body: JSON.stringify({
+            steps: servicePack ? undefined : steps,
+            servicePack,
+            includeOptional,
+            decreePath: "default_decree",
+          }),
         });
         if (!res.ok) {
           const data = (await res.json().catch(() => null)) as { error?: string } | null;

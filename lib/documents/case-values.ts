@@ -162,9 +162,15 @@ export function buildCaseFillValues(bundle: CaseBundle) {
         ? false
         : null;
 
+  const service = (bundle.service ?? {}) as Record<string, unknown>;
+
   return {
     clientName,
     spouseName,
+    courtCaseNumber: s(service.court_case_number),
+    petitionFiledOn: s(service.petition_filed_on),
+    serviceCompletedOn: s(service.service_completed_on),
+    serviceAddress: s(service.service_address),
     clientFirst: s(c.first_name),
     clientMiddle: s(c.middle_name),
     clientLast: s(c.last_name),
@@ -393,6 +399,9 @@ export function commonCaptionFields(v: CaseFillValues): Record<string, string | 
     Telephone: v.clientPhone,
     "Email Address": v.clientEmail,
     Email: v.clientEmail,
+    "Case Number": v.courtCaseNumber,
+    "Case No": v.courtCaseNumber,
+    Case: v.courtCaseNumber,
     // Self-represented petitioner. Cover every Maricopa field-name variant, and
     // explicitly clear Attorney/Respondent — some templates ship those pre-checked.
     "Self without a Lawyer": true,
@@ -423,6 +432,26 @@ export function commonCaptionFields(v: CaseFillValues): Record<string, string | 
     "Respondent  Party B": v.spouseName,
     "RespondentParty B": v.spouseName,
     "Name of opposing party DR11f": v.spouseName,
+  };
+}
+
+/**
+ * DR22 Acceptance of Service — signed by the respondent (Party B), not the petitioner.
+ * Pre-fill case caption and Party B contact; leave “Self/Attorney” for the signer.
+ */
+export function acceptanceCaptionFields(v: CaseFillValues): Record<string, string | boolean> {
+  return {
+    "Person Filing": v.spouseName,
+    "Address if not protected": v.spouseAddress,
+    "City State Zip Code": v.spouseCsz,
+    Telephone: v.spousePhone,
+    "Email Address": v.spouseEmail,
+    "Case Number": v.courtCaseNumber,
+    "Attorney for": false,
+    "Petitioner OR": false,
+    Respondent: true,
+    "Name of Petitioner Party A": v.clientName,
+    "Name of Respondent Party B": v.spouseName,
   };
 }
 

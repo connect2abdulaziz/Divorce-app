@@ -244,6 +244,7 @@ export function buildTestCaseBundle(): CaseBundle {
       children: [],
       ...basePropertyRecords,
     },
+    service: null,
   };
 }
 
@@ -377,6 +378,7 @@ export function buildTestCaseBundleWithChildren(): CaseBundle {
       ],
       ...basePropertyRecords,
     },
+    service: null,
   };
 }
 

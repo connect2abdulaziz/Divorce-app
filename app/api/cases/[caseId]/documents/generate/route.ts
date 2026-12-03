@@ -1,15 +1,24 @@
 import { NextResponse } from "next/server";
-import { generateCaseDocuments } from "@/lib/documents/generate";
+import { generateCaseDocuments, type ServicePackMode } from "@/lib/documents/generate";
 import { isStaffRole } from "@/lib/admin/current-staff";
 import { getOwnedCase } from "@/lib/cases";
 import { loadCaseBundle } from "@/lib/questionnaire/data";
 import { createClient } from "@/lib/supabase/server";
 import type { DecreePath, PackStep } from "@/lib/documents/catalog";
 
+const SERVICE_PACKS = new Set<ServicePackMode>([
+  "acceptance",
+  "papers_to_serve",
+  "affidavit",
+  "alt_service",
+]);
+
 type Body = {
   decreePath?: DecreePath;
-  steps?: PackStep[] | "filing" | "full";
+  steps?: PackStep[] | "filing" | "full" | "service";
   includeOptional?: boolean;
+  onlyTemplateIds?: string[];
+  servicePack?: ServicePackMode;
 };
 
 export async function POST(
@@ -43,21 +52,29 @@ export async function POST(
     body = {};
   }
 
-  const steps: PackStep[] | undefined =
-    body.steps === "full"
+  const servicePack =
+    body.servicePack && SERVICE_PACKS.has(body.servicePack) ? body.servicePack : undefined;
+
+  const steps: PackStep[] | undefined = servicePack
+    ? undefined
+    : body.steps === "full"
       ? ["filing", "service", "default", "decree"]
-      : body.steps === "filing"
-        ? ["filing"]
-        : Array.isArray(body.steps)
-          ? body.steps
-          : ["filing"];
+      : body.steps === "service"
+        ? ["service"]
+        : body.steps === "filing"
+          ? ["filing"]
+          : Array.isArray(body.steps)
+            ? body.steps
+            : ["filing"];
 
   try {
     const bundle = await loadCaseBundle(caseId);
     const result = await generateCaseDocuments(bundle, {
       decreePath: body.decreePath ?? "default_decree",
       steps,
-      includeOptional: body.includeOptional ?? false,
+      includeOptional: body.includeOptional ?? servicePack === "alt_service",
+      onlyTemplateIds: body.onlyTemplateIds,
+      servicePack,
     });
 
     return new NextResponse(Buffer.from(result.pdfBytes), {

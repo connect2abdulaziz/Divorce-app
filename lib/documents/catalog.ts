@@ -506,6 +506,8 @@ export type PackSelectionInput = {
   includeOptional?: boolean;
   /** Default: filing only (petition packet). Pass all steps for full pack. */
   steps?: PackStep[];
+  /** When set, only these template ids are included (after step/track filters). */
+  onlyTemplateIds?: string[];
 };
 
 export type DocumentPack = {
@@ -524,6 +526,8 @@ export function selectDocumentPack(input: PackSelectionInput): DocumentPack {
   const includeOptional = input.includeOptional ?? false;
   const steps = input.steps ?? (["filing"] as PackStep[]);
 
+  const only = input.onlyTemplateIds?.length ? new Set(input.onlyTemplateIds) : null;
+
   const templates = DOCUMENT_TEMPLATES.filter((tpl) => {
     if (tpl.track !== track) return false;
     if (!steps.includes(tpl.step)) return false;
@@ -531,10 +535,46 @@ export function selectDocumentPack(input: PackSelectionInput): DocumentPack {
       return false;
     }
     if (tpl.optional && !includeOptional) return false;
+    if (only && !only.has(tpl.id)) return false;
     return true;
   });
 
   return { track, decreePath, templates };
+}
+
+/** Step 2 packs: acceptance form, papers to serve (filing), or alt-service after staff review. */
+export function selectServiceStepPack(input: {
+  hasCommonChildren: boolean | null;
+  mode: "acceptance" | "papers_to_serve" | "affidavit" | "alt_service";
+}): DocumentPack {
+  const track = resolveTrack(input.hasCommonChildren);
+  if (input.mode === "papers_to_serve") {
+    return selectDocumentPack({
+      hasCommonChildren: input.hasCommonChildren,
+      steps: ["filing"],
+    });
+  }
+  if (input.mode === "alt_service") {
+    return selectDocumentPack({
+      hasCommonChildren: input.hasCommonChildren,
+      steps: ["service"],
+      includeOptional: true,
+    });
+  }
+  if (input.mode === "affidavit") {
+    const affidavitId = track === "with_children" ? "wc-service-affidavit" : "woc-service-affidavit";
+    return selectDocumentPack({
+      hasCommonChildren: input.hasCommonChildren,
+      steps: ["service"],
+      onlyTemplateIds: [affidavitId],
+    });
+  }
+  const acceptanceId = track === "with_children" ? "wc-service-acceptance" : "woc-service-acceptance";
+  return selectDocumentPack({
+    hasCommonChildren: input.hasCommonChildren,
+    steps: ["service"],
+    onlyTemplateIds: [acceptanceId],
+  });
 }
 
 export function getTemplateById(id: string) {

@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { DeleteCaseButton, PrintButton } from "./controls";
 import { DocumentPackPreview } from "@/components/admin/DocumentPackPreview";
 import { GenerateDocumentsButton } from "@/components/documents/GenerateDocumentsButton";
+import { ServiceStepPanel } from "@/components/service/ServiceStepPanel";
+import { createSignedProofUrl, loadCaseService } from "@/lib/service/data";
 
 function formatDate(iso: string | null) {
   if (!iso) return "—";
@@ -52,6 +54,15 @@ export default async function AdminCaseDetailPage({
 
   const client = firstRel(kase.client);
   const clientName = client?.full_name || "Unnamed client";
+  const service = await loadCaseService(kase.id);
+  let proofUrl: string | null = null;
+  if (service?.proof_storage_path) {
+    try {
+      proofUrl = await createSignedProofUrl(service.proof_storage_path);
+    } catch {
+      proofUrl = null;
+    }
+  }
 
   return (
     <div className="max-w-3xl">
@@ -102,6 +113,19 @@ export default async function AdminCaseDetailPage({
             </button>
           </form>
         )}
+      </div>
+
+      <div className="mt-8 print:hidden">
+        <FormPanel>
+          <div className="px-6 py-6 md:px-8">
+            <ServiceStepPanel
+              caseId={kase.id}
+              initial={service}
+              proofUrl={proofUrl}
+              isStaff
+            />
+          </div>
+        </FormPanel>
       </div>
 
       <div className="mt-8 print:hidden">

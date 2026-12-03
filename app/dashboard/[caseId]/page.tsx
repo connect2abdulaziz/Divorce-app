@@ -9,6 +9,8 @@ import { loadCaseBundle } from "@/lib/questionnaire/data";
 import { percentComplete } from "@/lib/questionnaire/steps";
 import { notFound } from "next/navigation";
 import { GenerateDocumentsButton } from "@/components/documents/GenerateDocumentsButton";
+import { ServiceStepPanel } from "@/components/service/ServiceStepPanel";
+import { createSignedProofUrl, loadCaseService } from "@/lib/service/data";
 
 function formatDate(iso: string | null) {
   if (!iso) return "—";
@@ -55,6 +57,15 @@ export default async function CaseDetailPage({
   const inProgress = kase.questionnaire_status === "in_progress";
   const percent = percentComplete(gates, kase.last_completed_section);
   const status = statusMeta(kase.questionnaire_status);
+  const service = !inProgress ? await loadCaseService(owned.id) : null;
+  let proofUrl: string | null = null;
+  if (service?.proof_storage_path) {
+    try {
+      proofUrl = await createSignedProofUrl(service.proof_storage_path);
+    } catch {
+      proofUrl = null;
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -100,10 +111,18 @@ export default async function CaseDetailPage({
         {!inProgress ? (
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
             This questionnaire is locked after submission. Contact us if something needs to change.
-            You can download a filled filing packet below.
+            Download the Step 1 filing packet above, then complete Step 2 (serve the spouse) below.
           </p>
         ) : null}
       </div>
+
+      {!inProgress ? (
+        <FormPanel>
+          <div className="px-6 py-6 md:px-8">
+            <ServiceStepPanel caseId={owned.id} initial={service} proofUrl={proofUrl} />
+          </div>
+        </FormPanel>
+      ) : null}
 
       <FormPanel>
         <div className="border-b border-line/70 px-6 py-5 md:px-8">

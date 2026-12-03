@@ -57,6 +57,7 @@ export const loadCaseBundle = cache(async (caseId: string) => {
     propertyRes,
     sepPropertyRes,
     sepDebtsRes,
+    serviceRes,
   ] = await Promise.all([
     supabase.from("cases").select("*").eq("id", caseId).single(),
     supabase.from("party_client").select("*").eq("case_id", caseId).single(),
@@ -74,11 +75,20 @@ export const loadCaseBundle = cache(async (caseId: string) => {
     supabase.from("personal_property").select("*").eq("case_id", caseId).order("created_at"),
     supabase.from("separate_property").select("*").eq("case_id", caseId).order("created_at"),
     supabase.from("separate_debts").select("*").eq("case_id", caseId).order("created_at"),
+    supabase.from("case_service" as never).select("*").eq("case_id" as never, caseId as never).maybeSingle(),
   ]);
 
   if (caseRes.error) throw caseRes.error;
 
   const kase = caseRes.data;
+  // Migration 0021 may not be applied yet in every environment.
+  const service =
+    serviceRes.error &&
+    (serviceRes.error.code === "42P01" ||
+      serviceRes.error.message.includes("case_service") ||
+      serviceRes.error.code === "PGRST205")
+      ? null
+      : ((serviceRes.data as Record<string, unknown> | null) ?? null);
 
   const gates: CaseGates = {
     hasCommonChildren: kase.has_common_children,
@@ -121,6 +131,7 @@ export const loadCaseBundle = cache(async (caseId: string) => {
       separate_property: sepPropertyRes.data ?? [],
       separate_debts: sepDebtsRes.data ?? [],
     },
+    service,
   };
 });
 

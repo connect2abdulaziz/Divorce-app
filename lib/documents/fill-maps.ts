@@ -1,5 +1,5 @@
 import type { CaseFillValues } from "./case-values";
-import { commonCaptionFields } from "./case-values";
+import { acceptanceCaptionFields, commonCaptionFields } from "./case-values";
 import { hasListedCommunityAssets } from "./validate-packet";
 
 /** Court forms ask for Month/Day/Year; intake stores ISO (YYYY-MM-DD). */
@@ -1265,11 +1265,81 @@ export function parentInformationProgramOrderFields(
   };
 }
 
+function servedFilingPacketCheckboxes(
+  suffix: "DR22f" | "DR24f",
+  withChildren: boolean
+): Record<string, boolean> {
+  const out: Record<string, boolean> = {
+    [`Petition ${suffix}`]: true,
+    [`Summons ${suffix}`]: true,
+    [`Preliminary Injunction ${suffix}`]: true,
+    [`Notice of your Rights about ${suffix}`]: true,
+    [`Notice Regarding Creditors ${suffix}`]: true,
+  };
+  if (suffix === "DR22f") {
+    out["Notice of your Rights about_2 DR22f"] = true;
+    out["Notice Regarding Creditors_2 DR22f"] = true;
+  } else {
+    out["Notice of your Rights about_2 DR24f"] = true;
+    out["Notice Regarding Creditors_2 DR24f"] = true;
+  }
+  if (withChildren) {
+    out[`Parenting Plan ${suffix}`] = true;
+    out[`Child Support Worksheet ${suffix}`] = true;
+    out[`Affidavit Regarding Minor ${suffix}`] = true;
+    out[`Order and Notice to Attend ${suffix}`] = true;
+    if (suffix === "DR22f") {
+      out["Parenting Plan_2 DR22f"] = true;
+      out["Child Support Worksheet_2 DR22f"] = true;
+      out["Affidavit Regarding Minor_2 DR22f"] = true;
+      out["Order and Notice to Attend_2 DR22f"] = true;
+    }
+  }
+  return out;
+}
+
+/** Maricopa DR22 — voluntary acceptance of the filing packet. */
+export function acceptanceOfServiceFields(
+  v: CaseFillValues,
+  track: "with_children" | "without_children" = "without_children"
+): Record<string, string | boolean> {
+  const withChildren = track === "with_children";
+  return {
+    ...acceptanceCaptionFields(v),
+    ...servedFilingPacketCheckboxes("DR22f", withChildren),
+  };
+}
+
+/** Maricopa DR24 — affidavit of service (petitioner / server). */
+export function affidavitOfServiceFields(
+  v: CaseFillValues,
+  track: "with_children" | "without_children" = "without_children"
+): Record<string, string | boolean> {
+  const withChildren = track === "with_children";
+  const out: Record<string, string | boolean> = {
+    ...commonCaptionFields(v),
+    "Name of Petitioner Party A": v.clientName,
+    "Name of Respondent Party B": v.spouseName,
+    "Sent to City State Zip DR24f": v.serviceAddress,
+    "Documents delivered MonthDayYear DR24f": usDate(v.serviceCompletedOn),
+    ...servedFilingPacketCheckboxes("DR24f", withChildren),
+  };
+  return out;
+}
+
 export function fieldsForTemplate(
   templateId: string,
   values: CaseFillValues
 ): Record<string, string | boolean> {
   switch (templateId) {
+    case "woc-service-acceptance":
+      return acceptanceOfServiceFields(values, "without_children");
+    case "wc-service-acceptance":
+      return acceptanceOfServiceFields(values, "with_children");
+    case "woc-service-affidavit":
+      return affidavitOfServiceFields(values, "without_children");
+    case "wc-service-affidavit":
+      return affidavitOfServiceFields(values, "with_children");
     case "woc-filing-petition":
       return petitionDrda10Fields(values);
     case "woc-filing-coversheet":
