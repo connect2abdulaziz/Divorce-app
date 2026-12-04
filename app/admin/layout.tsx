@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { requireStaff } from "@/lib/admin/current-staff";
+import "../questionnaire/questionnaire-form.css";
+import "../questionnaire/case-summary.css";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, role } = await requireStaff();
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-paper admin-app">
       <header className="sticky top-0 z-20 border-b border-line/70 bg-white/90 backdrop-blur-md print:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 md:px-8">
           <div className="flex items-center gap-5">

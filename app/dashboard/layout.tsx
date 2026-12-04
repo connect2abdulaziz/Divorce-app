@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/questionnaire/current-case";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import "./dashboard.css";
+import "../questionnaire/questionnaire-form.css";
+import "../questionnaire/case-summary.css";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();

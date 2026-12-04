@@ -30,14 +30,20 @@ function formatSavedAt(iso: string) {
   });
 }
 
-function statusMeta(status: string) {
+function statusBadgeClass(status: string) {
   if (status === "submitted") {
-    return { label: "Submitted", className: "bg-accent-soft text-accent-dark" };
+    return "ldd-dashboard-row__badge ldd-dashboard-row__badge--submitted";
   }
   if (status === "completed") {
-    return { label: "Completed", className: "bg-navy/10 text-navy" };
+    return "ldd-dashboard-row__badge ldd-dashboard-row__badge--submitted";
   }
-  return { label: "In progress", className: "bg-caution/10 text-caution" };
+  return "ldd-dashboard-row__badge ldd-dashboard-row__badge--progress";
+}
+
+function statusLabel(status: string) {
+  if (status === "submitted") return "Submitted";
+  if (status === "completed") return "Completed";
+  return "In progress";
 }
 
 export default async function CaseDetailPage({
@@ -56,7 +62,6 @@ export default async function CaseDetailPage({
   const title = listItem ? caseDisplayName(listItem) : "Arizona divorce questionnaire";
   const inProgress = kase.questionnaire_status === "in_progress";
   const percent = percentComplete(gates, kase.last_completed_section);
-  const status = statusMeta(kase.questionnaire_status);
   const service = !inProgress ? await loadCaseService(owned.id) : null;
   let proofUrl: string | null = null;
   if (service?.proof_storage_path) {
@@ -68,77 +73,68 @@ export default async function CaseDetailPage({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <Link
-          href="/dashboard"
-          className="text-sm font-medium text-accent underline-offset-2 hover:underline"
-        >
-          ← All questionnaires
-        </Link>
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-serif text-3xl font-semibold tracking-tight text-ink">{title}</h1>
-              <span
-                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${status.className}`}
-              >
-                {status.label}
-              </span>
-            </div>
-            <p className="mt-2 text-[15px] text-muted">
-              {inProgress
-                ? `${percent}% complete · Last saved ${formatSavedAt(kase.last_saved_at)}`
-                : `Submitted ${formatDate(kase.submitted_at)}`}
-            </p>
+    <div className="ldd-dashboard-case ldd-questionnaire">
+      <div className="ldd-dashboard-case__hero">
+        <div className="min-w-0">
+          <Link href="/dashboard" className="ldd-dashboard-case__back">
+            ← All questionnaires
+          </Link>
+          <div className="ldd-dashboard-case__title-row mt-4">
+            <h1 className="ldd-dashboard-case__title">{title}</h1>
+            <span className={statusBadgeClass(kase.questionnaire_status)}>{statusLabel(kase.questionnaire_status)}</span>
           </div>
-
-          <div className="flex flex-wrap gap-2 print:hidden">
-            {inProgress ? (
-              <form action={continueCase.bind(null, owned.id)}>
-                <SubmitButton className="btn-primary" pendingLabel="Loading…">
-                  Continue questionnaire
-                </SubmitButton>
-              </form>
-            ) : null}
-            <GenerateDocumentsButton
-              caseId={owned.id}
-              className="btn-secondary"
-              label="Generate documents"
-            />
-          </div>
-        </div>
-        {!inProgress ? (
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-            This questionnaire is locked after submission. Contact us if something needs to change.
-            Download the Step 1 filing packet above, then complete Step 2 (serve the spouse) below.
+          <p className="ldd-dashboard-case__meta">
+            {inProgress
+              ? `${percent}% complete · Last saved ${formatSavedAt(kase.last_saved_at)}`
+              : `Submitted ${formatDate(kase.submitted_at)}`}
           </p>
-        ) : null}
+          {!inProgress ? (
+            <p className="ldd-dashboard-case__notice mt-3">
+              This questionnaire is locked after submission. Contact us if something needs to change.
+              Download the Step 1 filing packet above, then complete Step 2 (serve the spouse) below.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="ldd-dashboard-case__actions print:hidden">
+          {inProgress ? (
+            <form action={continueCase.bind(null, owned.id)}>
+              <SubmitButton className="ldd-dashboard__btn ldd-dashboard__btn--primary" pendingLabel="Loading…">
+                Continue questionnaire
+              </SubmitButton>
+            </form>
+          ) : null}
+          <GenerateDocumentsButton
+            caseId={owned.id}
+            className="ldd-dashboard__btn ldd-dashboard__btn--outline"
+            label="Generate documents"
+          />
+        </div>
       </div>
 
       {!inProgress ? (
         <FormPanel>
-          <div className="px-6 py-6 md:px-8">
+          <div className="ldd-q-card-body ldd-q-card-body--step">
             <ServiceStepPanel caseId={owned.id} initial={service} proofUrl={proofUrl} />
           </div>
         </FormPanel>
       ) : null}
 
       <FormPanel>
-        <div className="border-b border-line/70 px-6 py-5 md:px-8">
-          <h2 className="font-serif text-xl font-semibold text-ink">Answers</h2>
-          <p className="mt-1 text-sm text-muted">
-            {inProgress
-              ? "Edit from Review or by continuing the questionnaire."
-              : "Read-only summary of what you submitted."}
-          </p>
+        <div className="ldd-q-card-header">
+          <div className="ldd-q-card-header__main">
+            <h2 className="ldd-q-card-title">Answers</h2>
+            <p className="ldd-q-card-subtitle">
+              {inProgress
+                ? "Edit from Review or by continuing the questionnaire."
+                : "Read-only summary of what you submitted."}
+            </p>
+          </div>
         </div>
-        <div className="px-6 md:px-8">
+        <div className="ldd-q-card-body ldd-q-card-body--review">
           <CaseSummary
             caseId={owned.id}
-            editHrefFor={
-              inProgress ? (slug) => `/questionnaire/${slug}?from=review` : undefined
-            }
+            editHrefFor={inProgress ? (slug) => `/questionnaire/${slug}?from=review` : undefined}
           />
         </div>
       </FormPanel>
