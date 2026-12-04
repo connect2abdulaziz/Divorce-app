@@ -115,9 +115,9 @@ export default async function AdminCaseDetailPage({
         )}
       </div>
 
-      <div className="mt-8 print:hidden">
+      <div className="ldd-questionnaire mt-8 print:hidden">
         <FormPanel>
-          <div className="px-6 py-6 md:px-8">
+          <div className="ldd-q-card-body ldd-q-card-body--step">
             <ServiceStepPanel
               caseId={kase.id}
               initial={service}
@@ -132,12 +132,18 @@ export default async function AdminCaseDetailPage({
         <DocumentPackPreview caseId={kase.id} />
       </div>
 
-      <div className="mt-8 print:mt-0">
+      <div className="ldd-questionnaire mt-8 print:mt-0">
         <h2 className="mb-4 hidden font-serif text-xl font-semibold text-ink print:block">
           {clientName} — Questionnaire
         </h2>
         <FormPanel>
-          <div className="px-6 md:px-8">
+          <div className="ldd-q-card-header print:hidden">
+            <div className="ldd-q-card-header__main">
+              <h2 className="ldd-q-card-title">Answers</h2>
+              <p className="ldd-q-card-subtitle">Staff view of submitted questionnaire data.</p>
+            </div>
+          </div>
+          <div className="ldd-q-card-body ldd-q-card-body--review">
             <CaseSummary caseId={kase.id} editHrefFor={(slug) => `/admin/cases/${kase.id}/${slug}`} />
           </div>
         </FormPanel>
